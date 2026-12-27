@@ -7,7 +7,7 @@
 
 - [Вихідний код у GitHub](https://github.com/Funyk/web-lab1-my-best-cities/tree/main/lab_13)
 - Angular для локальної перевірки — http://localhost:4200/sensors
-- REST API для локальної перевірки — http://localhost:3000/api/sensors
+- REST API на Render — https://acoustic-watch-server-zi70.onrender.com/api/sensors
 
 ### Реалізовані можливості
 
