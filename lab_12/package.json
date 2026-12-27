@@ -1,0 +1,22 @@
+{
+  "name": "acoustic-watch-server",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0 <25.0.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "seed": "node scripts/seed.js",
+    "test": "node --test",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "mongoose": "9.13.2",
+    "dotenv": "^17.0.0",
+    "cors": "^2.8.5"
+  },
+  "author": "Костюк Артем, КН-42"
+}
