@@ -1,0 +1,550 @@
+{
+  "info": {
+    "name": "Акустична варта · ЛР 11",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Список",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/sensors",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Вміст відповіді\", () => {",
+              "  const d = pm.response.json();",
+              "  pm.expect(d.length).to.eql(5);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Центр",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/sensors/1",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Вміст відповіді\", () => {",
+              "  const d = pm.response.json();",
+              "  pm.expect(d.id).to.eql(1);pm.expect(d.noiseLevel).to.eql(72);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Створення",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/sensors",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Сенсор Парк\",\n  \"district\": \"Галицький\",\n  \"noiseLevel\": 54,\n  \"status\": \"active\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Вміст відповіді\", () => {",
+              "  const d = pm.response.json();",
+              "  pm.expect(d).to.include({\"name\": \"Сенсор Парк\", \"district\": \"Галицький\", \"noiseLevel\": 54, \"status\": \"active\"});pm.expect(d.id).to.be.a(\"number\");pm.collectionVariables.set(\"newId\", d.id); console.log(\"newId\",d.id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Читання створеного",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/sensors/{{newId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Вміст відповіді\", () => {",
+              "  const d = pm.response.json();",
+              "  pm.expect(d).to.include({\"name\": \"Сенсор Парк\", \"district\": \"Галицький\", \"noiseLevel\": 54, \"status\": \"active\"});",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Заміна всіх полів",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/sensors/{{newId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Сенсор Парк Оновлений\",\n  \"district\": \"Личаківський\",\n  \"noiseLevel\": 63,\n  \"status\": \"inactive\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Вміст відповіді\", () => {",
+              "  const d = pm.response.json();",
+              "  pm.expect(d).to.include({\"name\": \"Сенсор Парк Оновлений\", \"district\": \"Личаківський\", \"noiseLevel\": 63, \"status\": \"inactive\"});pm.expect(d.id).to.eql(Number(pm.collectionVariables.get(\"newId\")));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Невідомий статус",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/sensors/{{newId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Сенсор Парк Оновлений\",\n  \"district\": \"Личаківський\",\n  \"noiseLevel\": 63,\n  \"status\": \"unknown\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Вміст відповіді\", () => {",
+              "  const d = pm.response.json();",
+              "  pm.expect(d.message).to.eql(\"Invalid sensor data\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Видалення",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/sensors/{{newId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));",
+              "pm.test(\"Вміст відповіді\", () => {",
+              "  const d = pm.response.text();",
+              "  pm.expect(d).to.eql(\"\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Повторне читання",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/sensors/{{newId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Вміст відповіді\", () => {",
+              "  const d = pm.response.json();",
+              "  pm.expect(d.message).to.eql(\"Sensor not found\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Порожня назва",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/sensors",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"\",\n  \"district\": \"Галицький\",\n  \"noiseLevel\": 54,\n  \"status\": \"active\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Вміст відповіді\", () => {",
+              "  const d = pm.response.json();",
+              "  pm.expect(d.message).to.eql(\"Invalid sensor data\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Рядок замість числа",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/sensors",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Сенсор Парк\",\n  \"district\": \"Галицький\",\n  \"noiseLevel\": \"70\",\n  \"status\": \"active\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Вміст відповіді\", () => {",
+              "  const d = pm.response.json();",
+              "  pm.expect(d.message).to.eql(\"Invalid sensor data\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Зависокий шум",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/sensors",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Сенсор Парк\",\n  \"district\": \"Галицький\",\n  \"noiseLevel\": 150,\n  \"status\": \"active\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Вміст відповіді\", () => {",
+              "  const d = pm.response.json();",
+              "  pm.expect(d.message).to.eql(\"Invalid sensor data\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Хибний ID",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/sensors/abc",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Вміст відповіді\", () => {",
+              "  const d = pm.response.json();",
+              "  pm.expect(d.message).to.eql(\"Invalid sensor ID\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Неіснуючий ID",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/sensors/999",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Вміст відповіді\", () => {",
+              "  const d = pm.response.json();",
+              "  pm.expect(d.message).to.eql(\"Sensor not found\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Незавершений JSON",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/sensors",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"x\":",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Вміст відповіді\", () => {",
+              "  const d = pm.response.json();",
+              "  pm.expect(d.message).to.eql(\"Invalid JSON\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Статус",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/sensors?status=active",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Вміст відповіді\", () => {",
+              "  const d = pm.response.json();",
+              "  pm.expect(d.map(s=>s.id)).to.eql([1,2,4,5]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Район",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/sensors?district=%D0%93%D0%B0%D0%BB%D0%B8%D1%86%D1%8C%D0%BA%D0%B8%D0%B9",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Вміст відповіді\", () => {",
+              "  const d = pm.response.json();",
+              "  pm.expect(d.map(s=>s.id)).to.eql([1]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Обидва фільтри",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/sensors?district=%D0%A1%D0%B8%D1%85%D1%96%D0%B2%D1%81%D1%8C%D0%BA%D0%B8%D0%B9&status=active",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Вміст відповіді\", () => {",
+              "  const d = pm.response.json();",
+              "  pm.expect(d.map(s=>s.id)).to.eql([2,5]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Без збігів",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/sensors?district=%D0%A1%D0%B8%D1%85%D1%96%D0%B2%D1%81%D1%8C%D0%BA%D0%B8%D0%B9&status=inactive",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Вміст відповіді\", () => {",
+              "  const d = pm.response.json();",
+              "  pm.expect(d).to.eql([]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Статистика",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/sensors/stats",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Вміст відповіді\", () => {",
+              "  const d = pm.response.json();",
+              "  pm.expect(d).to.eql({total:5, active:4, inactive:1, averageNoiseLevel:66.4});",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
